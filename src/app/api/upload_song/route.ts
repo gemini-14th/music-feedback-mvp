@@ -2,12 +2,12 @@ import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { randomUUID } from 'crypto'
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-)
-
 export async function POST(req: Request) {
+  const supabase = createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY!
+  )
+
   const formData = await req.formData()
   const file = formData.get('audio') as File
   const title = formData.get('title') as string
@@ -17,11 +17,10 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Missing fields' }, { status: 400 })
   }
 
-  // 1. Upload audio
   const filePath = `songs/${randomUUID()}-${file.name}`
+
   await supabase.storage.from('audio').upload(filePath, file)
 
-  // 2. Create song
   const { data: song, error } = await supabase
     .from('songs')
     .insert({
@@ -36,7 +35,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ error }, { status: 500 })
   }
 
-  // 3. Create feedback session
   const token = randomUUID()
 
   await supabase.from('feedback_sessions').insert({
