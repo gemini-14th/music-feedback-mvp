@@ -5,7 +5,7 @@ export default function Home() {
       <p>
         Upload a track. Share it privately. See what listeners actually felt.
       </p>
-      <a href="/upload">Upload a song</a>
+      <a href="/upload">Upload a song for private feedback</a>
     </main>
   )
 }
